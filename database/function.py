@@ -230,15 +230,11 @@ def save_wave(setup: dict):
         print("Les données de la vague ne sont pas valides !")
         return
 
-    # vague : start_number ; end_number
-    # vague_monsters : id_character ; id_vague
-    # Faire une liaison entre la table vague et monsters. Dans la table vague on sauvegarde uniquement start_number et end_number. Dans la table vague_monsters on sauvegarde les monstres par rapport a la vague
     if is_exist_wave(setup.get("start_number"), setup.get("end_number")):
         return
 
     execute_query("INSERT INTO vague (start_number, end_number) VALUES (?, ?)", (setup.get("start_number"), setup.get("end_number")))
     wave_id = get_last_insert_rowid()
-    print(wave_id)
     for monster in setup.get("monsters"):
         character_row = execute_query("SELECT id FROM characters WHERE name = ? COLLATE NOCASE", (monster.get("name"),))
         if not character_row:
