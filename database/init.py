@@ -1,5 +1,5 @@
 from models.database import *
-from .connect import get_collection
+from .function import *
 from models.item import Item
 
 # Dictionnaire des personnages et leurs statistiques
@@ -144,15 +144,7 @@ DifficultyList = [difficulty.__dict__() for difficulty in [
 	Difficulty(lap=10, health_multiplier=2.5, attack_multiplier=1.45,
 	           defense_multiplier=1.2, item_multiplier=1.2)
 ]]
-# print("Initializing database...")
-# client: pymongo.MongoClient = pymongo.MongoClient(os.getenv("MONGO_URL"))
-# print("Connected to MongoDB.")
-# print("Selecting database...")
-# database = client["game_db"]
-# print("Database selected.")
 
-
-# print("Selecting collections...")
 SavesList = [save.__dict__() for save in [
 	SaveDB(
 		player_name="Player1",
@@ -208,27 +200,41 @@ SavesList = [save.__dict__() for save in [
 # rarities.drop()
 # Saves.drop()
 
-def insert_documents(collection, documents):
-    if collection.count_documents({}) == 0:
-        print(f"Inserting documents into {collection.name}...")
-        collection.insert_many(documents)
-    else:
-        print(f"Collection {collection.name} already has documents. Skipping insertion.")
-
-
 def initialize_database():
-	CharactersConfig = get_collection("config")
-	Scores = get_collection("scores")
-	difficulty = get_collection("difficulty")
-	Vagues = get_collection("vagues")
-	Items = get_collection("items")
-	rarities = get_collection("rarities")
-	Saves = get_collection("saves")
 
-	insert_documents(CharactersConfig, CharacterList + EnemyListDict) # Un seul appel : insert_documents ignore une collection déjà remplie
-	insert_documents(Scores, ScoresList)
-	insert_documents(difficulty, DifficultyList)
-	insert_documents(Vagues, VagueList)
-	insert_documents(Items, ItemListDict)
-	insert_documents(rarities, RarityList)
-	insert_documents(Saves, SavesList)
+	for character in (CharacterList + EnemyListDict):
+		save_character(character)
+
+	for item in ItemListDict:
+		save_item(item)
+
+	for save in SavesList:
+		save_game(save.get("player_name"), save.get("score"), save.get("team"), save.get("monsters"), save.get("inventaire"), 1)
+
+	for score in ScoresList:
+		add_score(username=score.get("player_name"), score=score.get("score"))
+
+	for difficulty in DifficultyList:
+		save_difficulty(difficulty)
+
+	for vague in VagueList:
+		save_wave(vague)
+
+	for rarity in RarityList:
+		save_rarity(rarity)
+
+	# CharactersConfig = get_collection("characters")
+	# Scores = get_collection("scores")
+	# difficulty = get_collection("difficulty")
+	# Vagues = get_collection("vagues")
+	# Items = get_collection("items")
+	# rarities = get_collection("rarities")
+	# Saves = get_collection("saves")
+
+	# insert_documents(CharactersConfig, CharacterList + EnemyListDict) # Un seul appel : insert_documents ignore une collection déjà remplie
+	# insert_documents(Scores, ScoresList)
+	# insert_documents(difficulty, DifficultyList)
+	# insert_documents(Vagues, VagueList)
+	# insert_documents(Items, ItemListDict)
+	# insert_documents(rarities, RarityList)
+	# insert_documents(Saves, SavesList)

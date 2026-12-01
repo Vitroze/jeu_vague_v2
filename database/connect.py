@@ -41,6 +41,10 @@ def check_config():
         return False
     return True
 
+def dict_factory(cursor, row):
+    fields = [column[0] for column in cursor.description]
+    return {key: value for key, value in zip(fields, row)}
+
 @is_not_connected
 def connect():
     global __DB, __CURSOR
@@ -52,6 +56,7 @@ def connect():
 
     try:
         __DB = sqlite3.connect(SQLITE_PATH)
+        __DB.row_factory = dict_factory
         __CURSOR = __DB.cursor()
     except Exception:
         print_error(PRINT_TITLE, "Impossible de communiquer avec la base de donnée [TIMED-OUT]")
@@ -93,7 +98,8 @@ def execute_query(query: str, params: tuple = ()):
         return __CURSOR.fetchall()
     except Exception as e:
         print_error(PRINT_TITLE, f"Erreur lors de l'exécution de la requête : {e}")
-        raise ErrorDataBase(f"Erreur lors de l'exécution de la requête : {e}")
+        real_query = getattr(__CURSOR, "statement", f"{query} | Params: {params}")
+        raise ErrorDataBase(f"Erreur lors de l'exécution de la requête : {e} ; Query : {real_query}")
 
 @is_connected
 def execute_many(query: str, params_list: list):
@@ -127,6 +133,10 @@ def create_tables():
     with open("database/create_table.sql", "r", encoding="utf-8") as f:
         sql_script = f.read()
     execute_script(sql_script)
+
+@is_connected
+def get_last_insert_rowid():
+    return __CURSOR.lastrowid
 
 @is_connected
 def get_database():

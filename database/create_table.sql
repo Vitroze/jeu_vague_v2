@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS "players" (
 	PRIMARY KEY("id")
 );
 
-CREATE TABLE IF NOT EXISTS "score" (
+CREATE TABLE IF NOT EXISTS "scores" (
 	"id" INTEGER NOT NULL,
 	"player_id" INTEGER NOT NULL UNIQUE,
 	"score" INTEGER NOT NULL,
@@ -43,10 +43,11 @@ CREATE TABLE IF NOT EXISTS "rarity" (
 CREATE TABLE IF NOT EXISTS "items" (
 	"id" INTEGER NOT NULL,
 	"name" VARCHAR NOT NULL UNIQUE,
-	"item_type" VARCHAR NOT NULL UNIQUE CHECK(item_type IN ('arme', 'armure', 'consommable')),
+	"item_type" VARCHAR NOT NULL CHECK(item_type IN ('arme', 'armure', 'accessoire', 'consommable')),
 	"power_bonus_attack" INTEGER,
 	"power_bonus_defense" INTEGER,
-	"name_rarity" VARCHAR,
+	"add_health" INTEGER,
+	"name_rarity" VARCHAR NOT NULL,
 	PRIMARY KEY("id")
 );
 
@@ -61,9 +62,9 @@ CREATE TABLE IF NOT EXISTS "vague" (
 
 CREATE TABLE IF NOT EXISTS "vague_monsters" (
 	"id" INTEGER NOT NULL,
-	"id_character" INTEGER,
-	"id_vague" INTEGER,
-	PRIMARY KEY("id", "id_vague"),
+	"id_character" INTEGER NOT NULL,
+	"id_vague" INTEGER NOT NULL,
+	PRIMARY KEY("id"),
 	FOREIGN KEY ("id_character") REFERENCES "characters"("id")
 	ON UPDATE NO ACTION ON DELETE NO ACTION
 );
@@ -154,6 +155,6 @@ CREATE TABLE IF NOT EXISTS "player_score" (
 	PRIMARY KEY("id"),
 	FOREIGN KEY ("id_player") REFERENCES "players"("id")
 	ON UPDATE NO ACTION ON DELETE NO ACTION,
-	FOREIGN KEY ("id_score") REFERENCES "score"("id")
+	FOREIGN KEY ("id_score") REFERENCES "scores"("id")
 	ON UPDATE NO ACTION ON DELETE NO ACTION
 );
