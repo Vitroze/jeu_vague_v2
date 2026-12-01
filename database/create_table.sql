@@ -53,8 +53,8 @@ CREATE TABLE IF NOT EXISTS "items" (
 
 CREATE TABLE IF NOT EXISTS "vague" (
 	"id" INTEGER NOT NULL,
-	"start" INTEGER NOT NULL,
-	"end" INTEGER NOT NULL,
+	"start_number" INTEGER NOT NULL,
+	"end_number" INTEGER NOT NULL,
 	PRIMARY KEY("id"),
 	FOREIGN KEY ("id") REFERENCES "vague_monsters"("id_vague")
 	ON UPDATE NO ACTION ON DELETE NO ACTION

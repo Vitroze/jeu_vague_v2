@@ -209,9 +209,15 @@ def initialize_database():
 		save_item(item)
 
 	for save in SavesList:
+		if get_save(save.get("player_name")):
+			continue
+
 		save_game(save.get("player_name"), save.get("score"), save.get("team"), save.get("monsters"), save.get("inventaire"), 1)
 
 	for score in ScoresList:
+		if get_score(score.get("player_name")):
+			continue
+
 		add_score(username=score.get("player_name"), score=score.get("score"))
 
 	for difficulty in DifficultyList:
