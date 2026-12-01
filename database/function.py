@@ -111,14 +111,21 @@ def add_score(username: str, score: int):
         update_score(username, score)
         return
 
-    execute_query("INSERT INTO scores (player_name, scores) VALUES (?, ?)", (username, score))
+    # execute_query("INSERT INTO scores (player_name, scores) VALUES (?, ?)", (username, score))
+    execute_query("INSERT INTO players (player_name) VALUES (?)", (username,))
+    execute_query("INSERT INTO scores (player_id, score) VALUES ((SELECT id FROM players WHERE player_name = ? COLLATE NOCASE), ?)", (username, score))
 
 @is_connected
-def delete_score(id_object: int):
-    if not id_object:
+def delete_score(player_name):
+    player_row = execute_query("SELECT id FROM players WHERE player_name = ? COLLATE NOCASE", (player_name,))
+    if not player_row:
+        print(f"Le joueur {player_name} n'existe pas.")
         return
 
-    execute_query("DELETE FROM scores WHERE _id = ?", (id_object,))
+    player_id = player_row[0]["id"]
+    execute_query("DELETE FROM scores WHERE player_id = ?", (player_id,))
+    execute_query("DELETE FROM players WHERE id = ?", (player_id,))
+    print(f"Le score du joueur {player_name} a été supprimé.")
 
 @is_connected
 def get_items():
