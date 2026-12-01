@@ -241,6 +241,8 @@ class Enemy(Entity):
         for item in self.dropable:
             if item.roll_drop(multiplier):
                 dropped_items.append(item)
+
+        print(f"{self.name} a laissé tomber {len(dropped_items)} objets.")
         return dropped_items
 
     def attack_target(self):
