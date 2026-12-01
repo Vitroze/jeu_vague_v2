@@ -1,110 +1,132 @@
 # MCD (Modèle Conceptuel de Données)
 ```mermaid
 erDiagram
-    PLAYERS {
-        int id_player PK
-        string player_name UK
-    }
+	save_equipments }o--|| items : references
+	save_inventory }o--|| save_games : references
+	save_inventory }o--|| items : references
+	player_score ||--|| players : references
+	player_score ||--o{ score : references
+	save_player ||--|| players : references
+	save_characters_liaison }o--|| save_games : references
+	save_characters_liaison ||--|| save_characters : references
+	save_to_character }o--|| save_characters : references
+	save_to_character }o--|| characters : references
+	save_equipments }o--|| save_games : references
+	vague ||--|| vague_monsters : references
+	save_games ||--|| save_score : references
+	score ||--|| save_score : references
+	save_games ||--|| save_player : references
+	save_equipments }o--|| characters : references
+	vague_monsters ||--o{ characters : references
 
-    SCORE {
-        int id_score PK
-        int player_id FK, UK
-        int score_value
-    }
+	difficulty {
+		INTEGER id
+		INTEGER lap
+		REAL health_multiplier
+		REAL power_attack_multiplier
+		REAL power_defense_multiplier
+		REAL drop_rate_multiplier
+	}
 
-    CHARACTERS {
-        int id_character PK
-        string name UK
-        int health
-        int power_attack
-        int power_defense
-        bool is_ennemy
-    }
+	players {
+		INTEGER id
+		VARCHAR(255) player_name
+	}
 
-    RARITY {
-        int id_rarity PK
-        string rarity_name UK
-        float drop_rate
-    }
+	score {
+		INTEGER id
+		INTEGER player_id
+		INTEGER score
+	}
 
-    ITEMS {
-        int id_item PK
-        string name UK
-        int rarity_id FK
-        enum item_type "arme, armure, consommable"
-        int power_bonus_attack
-        int power_bonus_defense
-    }
+	characters {
+		INTEGER id
+		VARCHAR(255) name
+		INTEGER health
+		INTEGER power_attack
+		INTEGER power_defense
+		INTEGER is_ennemy
+	}
 
-    DIFFICULTY {
-        int id_difficulty PK
-        float health_multiplier
-        float power_attack_multiplier
-        float power_defense_multiplier
-        float drop_rate_multiplier
-    }
+	rarity {
+		INTEGER id
+		VARCHAR(255) name
+		NUMERIC drop_rate
+	}
 
-    VAGUES {
-        int id_vague PK
-        int start_wave
-        int end_wave
-    }
+	items {
+		INTEGER id
+		VARCHAR(255) name
+		VARCHAR(20) item_type
+		INTEGER power_bonus_attack
+		INTEGER power_bonus_defense
+		VARCHAR(255) name_rarity
+	}
 
-    VAGUE_MONSTERS {
-        int id_vague_monster PK
-        int vague_id FK
-        int character_id FK
-    }
+	vague {
+		INTEGER id
+		INTEGER start
+		INTEGER end
+	}
 
-    SAVE_GAMES {
-        int id_save_game PK
-        int score_id FK
-        int wave
-        int id_player FK, UK
-    }
+	vague_monsters {
+		INTEGER id
+		INTEGER id_character
+		INTEGER id_vague
+	}
 
-    SAVE_GAMES_CHARACTERS {
-        int id_save_game_character PK
-        int health
-        int save_game_id FK
-        int character_id FK
-    }
+	save_games {
+		INTEGER id
+		INTEGER wave
+	}
 
-    SAVE_GAMES_EQUIPMENTS {
-        int save_game_character_id PK, FK
-        int id_item PK, FK
-    }
+	save_characters {
+		INTEGER id
+		INTEGER health
+	}
 
-    SAVE_GAMES_MONSTERS {
-        int id_save_game_monster PK
-        int health
-        int save_game_id FK
-        int character_id FK
-    }
+	save_equipments {
+		INTEGER id
+		INTEGER id_save
+		INTEGER id_character
+		INTEGER id_item
+	}
 
-    SAVE_GAMES_INVENTORY {
-        int id_save_game_inventory PK
-        int save_game_id FK
-        int id_item FK
-        int quantity
-    }
+	save_inventory {
+		INTEGER id
+		INTEGER id_save
+		INTEGER id_item
+	}
 
-    PLAYERS ||--o| SCORE : detient_un_score
-    PLAYERS ||--o| SAVE_GAMES : possede_une_sauvegarde
+	save_to_character {
+		INTEGER id
+		INTEGER id_save_character
+		INTEGER id_character
+	}
 
-    RARITY ||--o{ ITEMS : classe_rarete
-    VAGUES ||--|{ VAGUE_MONSTERS : contient_des_monstres
-    CHARACTERS ||--o{ VAGUE_MONSTERS : apparait_dans_vague
+	save_characters_liaison {
+		INTEGER id
+		INTEGER id_save
+		INTEGER id_character_save
+	}
 
-    SAVE_GAMES ||--|{ SAVE_GAMES_CHARACTERS : conserve_les_alliees
-    CHARACTERS ||--o{ SAVE_GAMES_CHARACTERS : contient_un_personnage
-    SAVE_GAMES_CHARACTERS ||--o{ SAVE_GAMES_EQUIPMENTS : possede_des_equipements
-    ITEMS ||--o{ SAVE_GAMES_EQUIPMENTS : contient_des_equipements
+	save_player {
+		INTEGER id
+		INTEGER id_player
+		INTEGER id_save
+	}
 
-    SAVE_GAMES ||--o{ SAVE_GAMES_MONSTERS : contient_des_monstres
-    CHARACTERS ||--o{ SAVE_GAMES_MONSTERS : contient_un_monstre
-    SAVE_GAMES ||--o{ SAVE_GAMES_INVENTORY : possede_un_inventaire
-    ITEMS ||--o{ SAVE_GAMES_INVENTORY : contient_des_items
+	save_score {
+		INTEGER id
+		INTEGER id_score
+		INTEGER id_save
+	}
+
+	player_score {
+		INTEGER id
+		INTEGER id_player
+		INTEGER id_score
+	}
 
 ```
 
