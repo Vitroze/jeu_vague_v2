@@ -2,9 +2,9 @@ CREATE TABLE IF NOT EXISTS "difficulty" (
 	"id" INTEGER NOT NULL,
 	"lap" INTEGER,
 	"health_multiplier" REAL NOT NULL,
-	"power_attack_multiplier" REAL NOT NULL,
-	"power_defense_multiplier" REAL NOT NULL,
-	"drop_rate_multiplier" REAL NOT NULL,
+	"attack_multiplier" REAL NOT NULL,
+	"defense_multiplier" REAL NOT NULL,
+	"item_multiplier" REAL NOT NULL,
 	PRIMARY KEY("id")
 );
 
