@@ -2,14 +2,14 @@ from dotenv import load_dotenv
 from function.logger import print_success, print_debug, print_error
 from models.exceptions import ErrorDataBase
 from time import sleep
-import pymongo as DataBase
+import sqlite3
 import os
 
 load_dotenv()
 
-URL_MONGODB, DATABASE_NAME = os.getenv("MONGODB_URL"), os.getenv("MONGODB_NAME_DATABASE")
+SQLITE_PATH = os.getenv("SQLITE_PATH", "database.db")
 __DB = None
-__CLIENT = None
+__CURSOR = None
 IS_CONNECT = False
 PRINT_TITLE = "Base de donnée"
 
@@ -24,9 +24,7 @@ def is_connected(fc):
         if not IS_CONNECT:
             show_no_connection()
             return
-
         return fc(*args, **kwars)
-
     return callback
 
 def is_not_connected(fc):
@@ -34,42 +32,35 @@ def is_not_connected(fc):
         if IS_CONNECT:
             show_already_connection()
             return
-
         return fc(*args, **kwars)
-
     return callback
 
 def check_config():
-    if not URL_MONGODB or len(URL_MONGODB) < 3:
-        print_error(PRINT_TITLE, "Renseignez URL de conenxion de la base de donnée")
+    if not SQLITE_PATH or len(SQLITE_PATH) < 3:
+        print_error(PRINT_TITLE, "Renseignez le chemin du fichier de la base de donnée")
         return False
-
-    if not DATABASE_NAME or len(DATABASE_NAME) < 1:
-        print_error(PRINT_TITLE, "Renseignez le nom de la base de donnée")
-        return False
-
     return True
 
 @is_not_connected
 def connect():
-    global __DB, __CLIENT
+    global __DB, __CURSOR
 
     if not check_config():
         raise ErrorDataBase("La configuration de la base de donnée est invalide")
 
-    client = DataBase.MongoClient(URL_MONGODB)
-    __DB = client[DATABASE_NAME]
-    __CLIENT = client
+    print_debug(PRINT_TITLE, "Tentative de connexion a la base de donnée SQLite.")
 
-    print_debug(PRINT_TITLE, "Tentative de connexion a la base de donnée.")
+    try:
+        __DB = sqlite3.connect(SQLITE_PATH)
+        __CURSOR = __DB.cursor()
+    except Exception:
+        print_error(PRINT_TITLE, "Impossible de communiquer avec la base de donnée [TIMED-OUT]")
+        raise ErrorDataBase("Impossible de communiquer avec la base de donnée")
 
-    send_ping(client)
-
-    collection_list = __DB.list_collection_names()
     connect_success()
 
     try:
-        create_tables(collection_list)
+        create_tables()
     except Exception:
         print_error(PRINT_TITLE, "Impossible de crée ou de récupérer les tables")
         raise ErrorDataBase("Impossible de crée ou de récupérer les tables")
@@ -78,9 +69,12 @@ def connect():
     sleep(1)
 
 def disconnect():
-    client = __CLIENT
-    if client:
-        client.close()
+    global __DB, __CURSOR, IS_CONNECT
+    if __DB:
+        __DB.close()
+        __DB = None
+        __CURSOR = None
+        IS_CONNECT = False
         print_success(PRINT_TITLE, "La base de donnée c'est bien déconnecté")
     else:
         print_error(PRINT_TITLE, "Impossible de déconnecter la base de donnée")
@@ -91,35 +85,53 @@ def connect_success():
     IS_CONNECT = True
     print_debug(PRINT_TITLE, "Initialisation des tables...")
 
-def send_ping(client):
+@is_connected
+def execute_query(query: str, params: tuple = ()):
     try:
-        client.admin.command('ping')
-    except Exception:
-        print_error(PRINT_TITLE, "Impossible de communiquer avec la base de donnée [TIMED-OUT]")
-        ErrorDataBase("Impossible de communiquer avec la base de donnée [TIMED-OUT]")
-        return
+        __CURSOR.execute(query, params)
+        __DB.commit()
+        return __CURSOR.fetchall()
+    except Exception as e:
+        print_error(PRINT_TITLE, f"Erreur lors de l'exécution de la requête : {e}")
+        raise ErrorDataBase(f"Erreur lors de l'exécution de la requête : {e}")
 
 @is_connected
-def create_table(name, collection_list):
-    name = f"{DATABASE_NAME}_{name}"
-    if name not in collection_list:
-        __DB.create_collection(name)
+def execute_many(query: str, params_list: list):
+    try:
+        __CURSOR.executemany(query, params_list)
+        __DB.commit()
+    except Exception as e:
+        print_error(PRINT_TITLE, f"Erreur lors de l'exécution de la requête : {e}")
+        raise ErrorDataBase(f"Erreur lors de l'exécution de la requête : {e}")
 
 @is_connected
-def create_tables(collection_list):
-    create_table("config", collection_list)
-    create_table("scores", collection_list)
-    create_table("difficulty", collection_list)
-    create_table("vagues", collection_list)
-    create_table("items", collection_list)
-    create_table("rarities", collection_list)
-    create_table("saves", collection_list)
+def execute_script(script: str):
+    try:
+        __CURSOR.executescript(script)
+        __DB.commit()
+    except Exception as e:
+        print_error(PRINT_TITLE, f"Erreur lors de l'exécution du script : {e}")
+        raise ErrorDataBase(f"Erreur lors de l'exécution du script : {e}")
+
+@is_connected
+def create_table(name):
+    execute_query(f"""
+        CREATE TABLE IF NOT EXISTS {name} (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            data TEXT
+        )
+    """)
+
+@is_connected
+def create_tables():
+    with open("database/create_table.sql", "r", encoding="utf-8") as f:
+        sql_script = f.read()
+    execute_script(sql_script)
 
 @is_connected
 def get_database():
     return __DB
 
 @is_connected
-def get_collection(name):
-    name = f"{DATABASE_NAME}_{name}"
-    return __DB[name]
+def get_cursor():
+    return __CURSOR
