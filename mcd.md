@@ -5,7 +5,7 @@ erDiagram
 	save_inventory }o--|| save_games : references
 	save_inventory }o--|| items : references
 	player_score ||--|| players : references
-	player_score ||--o{ score : references
+	player_score ||--o{ scores : references
 	save_player ||--|| players : references
 	save_characters_liaison }o--|| save_games : references
 	save_characters_liaison ||--|| save_characters : references
@@ -14,7 +14,7 @@ erDiagram
 	save_equipments }o--|| save_games : references
 	vague ||--|| vague_monsters : references
 	save_games ||--|| save_score : references
-	score ||--|| save_score : references
+	scores ||--|| save_score : references
 	save_games ||--|| save_player : references
 	save_equipments }o--|| characters : references
 	vague_monsters ||--o{ characters : references
@@ -23,9 +23,9 @@ erDiagram
 		INTEGER id
 		INTEGER lap
 		REAL health_multiplier
-		REAL power_attack_multiplier
-		REAL power_defense_multiplier
-		REAL drop_rate_multiplier
+		REAL attack_multiplier
+		REAL defense_multiplier
+		REAL item_multiplier
 	}
 
 	players {
@@ -33,7 +33,7 @@ erDiagram
 		VARCHAR(255) player_name
 	}
 
-	score {
+	scores {
 		INTEGER id
 		INTEGER player_id
 		INTEGER score
@@ -60,13 +60,14 @@ erDiagram
 		VARCHAR(20) item_type
 		INTEGER power_bonus_attack
 		INTEGER power_bonus_defense
+		INTEGER add_health
 		VARCHAR(255) name_rarity
 	}
 
 	vague {
 		INTEGER id
-		INTEGER start
-		INTEGER end
+		INTEGER start_number
+		INTEGER end_number
 	}
 
 	vague_monsters {
@@ -127,7 +128,6 @@ erDiagram
 		INTEGER id_player
 		INTEGER id_score
 	}
-
 ```
 
 # Symbole
