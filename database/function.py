@@ -34,7 +34,11 @@ def update_character(setup: dict, id_object: int):
 
 @is_connected
 @is_validate_data_character
-def save_character(setup: dict):
+def save_character(setup: dict, id_object: int = None):
+    if id_object is not None:
+        update_character(setup, id_object)
+        return
+
     if is_exist_character(setup.get("name"), setup.get("is_ennemy")):
         update_character(setup, execute_query("SELECT id FROM characters WHERE name = ? AND is_ennemy = ?", (setup.get("name"), setup.get("is_ennemy")))[0]["id"])
         return
@@ -65,9 +69,7 @@ def get_characters():
 
 @is_connected
 def get_scores():
-    all_scores = execute_query("SELECT players.player_name, scores.score FROM scores JOIN players ON players.id = scores.player_id ORDER BY scores.score DESC")
-    all_scores = [{"player_name": score.get("player_name"), "score": score.get("score")} for score in all_scores]
-    return all_scores
+    return execute_query("SELECT scores.id, players.player_name, scores.score FROM scores JOIN players ON players.id = scores.player_id ORDER BY scores.score DESC")
 
 @is_connected
 def get_score(player_name: str):
@@ -107,29 +109,35 @@ def update_score(username:str, scores:int):
 
 @is_connected
 def add_score(username: str, score: int):
-    if is_exist_username(username):
+    if get_score_by_playername(username) is not None:
         update_score(username, score)
         return
 
-    # execute_query("INSERT INTO scores (player_name, scores) VALUES (?, ?)", (username, score))
-    execute_query("INSERT INTO players (player_name) VALUES (?)", (username,))
-    execute_query("INSERT INTO scores (player_id, score) VALUES ((SELECT id FROM players WHERE player_name = ? COLLATE NOCASE), ?)", (username, score))
+    player_row = get_playerdata_username(username)
+    if player_row:
+        player_id = player_row[0]["id"]
+    else:
+        execute_query("INSERT INTO players (player_name) VALUES (?)", (username,))
+        player_id = get_last_insert_rowid()
+
+    execute_query("INSERT INTO scores (player_id, score) VALUES (?, ?)", (player_id, score))
 
 @is_connected
-def delete_score(player_name):
-    player_row = execute_query("SELECT id FROM players WHERE player_name = ? COLLATE NOCASE", (player_name,))
-    if not player_row:
-        print(f"Le joueur {player_name} n'existe pas.")
+def delete_score(id_object: int):
+    if not id_object:
+        print("Vous devez spécifier un identifiant pour supprimer le score !")
         return
 
-    player_id = player_row[0]["id"]
-    execute_query("DELETE FROM scores WHERE player_id = ?", (player_id,))
-    execute_query("DELETE FROM players WHERE id = ?", (player_id,))
-    print(f"Le score du joueur {player_name} a été supprimé.")
+    execute_query("DELETE FROM scores WHERE id = ?", (id_object,))
+    print("Le score a été supprimé.")
 
 @is_connected
 def get_items():
-    return execute_query("SELECT * FROM items")
+    return execute_query(
+        "SELECT id, name, item_type, power_bonus_attack AS power_attack, "
+        "power_bonus_defense AS power_defense, add_health, name_rarity AS rarity "
+        "FROM items"
+    )
 
 def is_validate_data_item(fc):
     def callback(*args, **kwars):
@@ -164,7 +172,19 @@ def is_exist_item(name):
 
 @is_connected
 @is_validate_data_item
-def save_item(setup: dict):
+def save_item(setup: dict, id_object: int = None):
+    if id_object is not None:
+        execute_query("UPDATE items SET name = ?, power_bonus_attack = ?, power_bonus_defense = ?, add_health = ?, name_rarity = ?, item_type = ? WHERE id = ?",
+                      (setup.get("name"),
+                       setup.get("effect") and setup.get("effect").get("power_attack") or 0,
+                       setup.get("effect") and setup.get("effect").get("power_defense") or 0,
+                       setup.get("effect") and setup.get("effect").get("health") or 0,
+                       setup.get("rarity"),
+                       setup.get("item_type"),
+                       id_object))
+        print("Vous avez mise à jour l'item !")
+        return
+
     if is_exist_item(setup.get("name")):
         print(setup)
         execute_query("UPDATE items SET name = ?, power_bonus_attack = ?, power_bonus_defense = ?, add_health = ?, name_rarity = ?, item_type = ? WHERE name = ? COLLATE NOCASE",
@@ -189,14 +209,14 @@ def delete_item(id_object: int = None):
         print("Vous devez spécifié un id pour supprimer l'item !")
         return
 
-    execute_query("DELETE FROM items WHERE _id = ?", (id_object,))
+    execute_query("DELETE FROM items WHERE id = ?", (id_object,))
 
     print("Votre item a été supprimer !")
 
 @is_connected
 def get_rarities():
     rarities = execute_query("SELECT name, drop_rate FROM rarity")
-    return {name: drop_rate for name, drop_rate in rarities}
+    return {rarity["name"]: rarity["drop_rate"] for rarity in rarities}
 
 @is_connected
 def get_waves():
@@ -373,7 +393,7 @@ def save_game(player_name:str, score:int, team:List[CharacterSaveDB], ennemies:L
 @is_connected
 def get_save(player_name:str):
     save_row = execute_query(
-        "SELECT save_games.id, save_games.wave, players.player_name, scores.score "
+        "SELECT save_games.id, save_games.wave, players.player_name, COALESCE(scores.score, 0) AS score "
         "FROM save_games "
         "JOIN save_player ON save_player.id_save = save_games.id "
         "JOIN players ON players.id = save_player.id_player "
@@ -413,35 +433,25 @@ def get_save(player_name:str):
             team.append({
                 "name": name,
                 "health": health,
-                "equipement": equipment and equipment[0],
+                "equipement": [item["name"] for item in equipment],
             })
 
-    # Join config item and item save
     inventory_rows = execute_query(
-        "SELECT items.name, items.power_bonus_attack, items.power_bonus_defense, items.add_health, items.name_rarity, items.item_type "
+        "SELECT items.name, items.power_bonus_attack AS power_attack, "
+        "items.power_bonus_defense AS power_defense, items.add_health, "
+        "items.name_rarity AS rarity, items.item_type "
         "FROM save_inventory "
         "JOIN items ON items.id = save_inventory.id_item "
         "WHERE save_inventory.id_save = ?",
         (save_id,)
     )
-    inventory = [
-        {
-            "name": row["name"],
-            "power_bonus_attack": row["power_bonus_attack"],
-            "power_bonus_defense": row["power_bonus_defense"],
-            "add_health": row["add_health"],
-            "name_rarity": row["name_rarity"],
-            "item_type": row["item_type"]
-        }
-        for row in inventory_rows
-    ]
 
     return {
         "player_name": saved_player_name,
         "score": saved_score,
         "team": team,
         "ennemies": saved_ennemies,
-        "items": inventory,
+        "items": inventory_rows,
         "vague": wave
     }
 

@@ -111,7 +111,10 @@ def request_option_character()->dict:
 def send_setup(setup_question, default_value=None):
     setup = {}
     for option in setup_question:
-        request = send_request(option.get("name"), option.get("type"), min_value=option.get("min"), default=default_value is not None and default_value[option.get("key")] or option.get("default"))
+        default = option.get("default")
+        if default_value is not None:
+            default = default_value.get(option.get("key"), default)
+        request = send_request(option.get("name"), option.get("type"), min_value=option.get("min"), default=default)
         setup[option.get("key")] = request
     return setup
 
@@ -125,14 +128,14 @@ def update_character():
     character = request_option_character()
 
     setup = send_setup(setup_character, character)
-    save_character(setup, character.get("_id"))
+    save_character(setup, character.get("id"))
 
 @is_admin
 def delete_character():
     character = request_option_character()
     confirm = request_bool("Êtes-vous sûre de supprimer le personnage ?")
     if confirm:
-        delete_character_db(character.get("_id"))
+        delete_character_db(character.get("id"))
 
 @is_admin
 def delete_score():
@@ -141,13 +144,23 @@ def delete_score():
 
     confirm = request_bool(f"Êtes-vous sûre de supprimer le score de {score.get("player_name")}?")
     if confirm:
-        delete_score_db(score.get("_id"))
+        delete_score_db(score.get("id"))
 
 setup_item = [
     {
         "name": "Nom de l'item",
         "type": "str",
         "key": "name"
+    },
+    {
+        "name": "Type de l'item",
+        "type": "str",
+        "key": "item_type"
+    },
+    {
+        "name": "Rareté de l'item",
+        "type": "str",
+        "key": "rarity"
     },
     {
         "name": "Bonus d'attaque",
@@ -158,11 +171,6 @@ setup_item = [
         "name": "Bonus de défense",
         "type": "uint",
         "key": "power_defense"
-    },
-    {
-        "name": "Durabilité",
-        "type": "uint",
-        "key": "durability"
     }
 ]
 
@@ -180,6 +188,10 @@ def request_option_item()->dict:
 @is_admin
 def create_item():
     setup = send_setup(setup_item)
+    setup["effect"] = {
+        "power_attack": setup.pop("power_attack"),
+        "power_defense": setup.pop("power_defense")
+    }
     save_item(setup)
 
 @is_admin
@@ -187,14 +199,19 @@ def update_item():
     item = request_option_item()
 
     setup = send_setup(setup_item, item)
-    save_item(setup, item.get("_id"))
+    setup["effect"] = {
+        "power_attack": setup.pop("power_attack"),
+        "power_defense": setup.pop("power_defense"),
+        "health": item.get("add_health", 0)
+    }
+    save_item(setup, item.get("id"))
 
 @is_admin
 def delete_item():
     item = request_option_item()
     confirm = request_bool("Êtes-vous sûre de supprimer l'item ?")
     if confirm:
-        delete_item_db(item.get("_id"))
+        delete_item_db(item.get("id"))
 
 options = [
     {
