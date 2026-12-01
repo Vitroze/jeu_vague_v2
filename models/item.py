@@ -40,17 +40,21 @@ class Item:
         if not info_item or not info_item.get("name"):
             return None
 
-        effect = info_item.get("effect", {})
+        effect = {
+            "health": info_item.get("add_health", 0),
+            "power_attack": info_item.get("power_attack", 0),
+            "power_defense": info_item.get("power_defense", 0)
+        }
         rarity = info_item.get("rarity", "common")
 
         return Item.create(
             info_item["name"],
-            info_item.get("item_type", "consumable"),
+            info_item.get("item_type", "consommable"),
             rarity,
             effect,
-            info_item.get("consumable", False),
+            info_item.get("item_type", "consommable") == "consommable",
             info_item.get("description", ""),
-            (rarities.get(rarity, 0.0) if rarities else 0.0)
+            (rarities.get(rarity, 0.0) if rarities else 0.0),
         )
 
     def __str__(self):
