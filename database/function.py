@@ -66,7 +66,7 @@ def get_characters():
 @is_connected
 def get_scores():
     all_scores = execute_query("SELECT players.player_name, scores.score FROM scores JOIN players ON players.id = scores.player_id ORDER BY scores.score DESC")
-    all_scores = [{"player_name": player_name, "score": score} for player_name, score in all_scores]
+    all_scores = [{"player_name": score.get("player_name"), "score": score.get("score")} for score in all_scores]
     return all_scores
 
 @is_connected
