@@ -47,7 +47,11 @@ def finally_programm():
 if __name__ == "__main__":
     try:
         main()
-    except (KeyboardInterrupt, UserQuit, ErrorDataBase):
+    except (ErrorDataBase, Exception) as e:
+        print(f"Une erreur est survenue : {e}")
+        import traceback
+        traceback.print_exc()
+    except (KeyboardInterrupt, UserQuit):
         pass
     finally:
         finally_programm()
