@@ -3,7 +3,7 @@ Le joueur doit combattre une vague de monstre.
 
 # Branches
 - [main - version MongoDB](https://github.com/Vitroze/jeu_pirate/tree/main)
-- [sqlite - version SQLite](https://github.com/Vitroze/jeu_pirate/tree/mysql)
+- [sqlite - version SQLite](https://github.com/Vitroze/jeu_pirate/tree/sqlite)
 
 # Table des matières
 - [Branches](#branches)
