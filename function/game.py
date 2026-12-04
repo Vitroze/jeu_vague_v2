@@ -2,7 +2,7 @@ from .utils import request_option, request_string, clear
 from models.game import Game
 from models.vague import Vague
 from models.player import Player
-from database.function import is_exist_username
+from database.function import is_save_exist
 from time import sleep
 
 def select_character(characters) -> int:
@@ -15,7 +15,7 @@ def select_character(characters) -> int:
     return request_option(options)
 
 def check_username(username: str) -> bool:
-    if is_exist_username(username):
+    if is_save_exist(username):
         print("Ce nom d'utilisateur existe déjà !")
         sleep(.75)
         return False

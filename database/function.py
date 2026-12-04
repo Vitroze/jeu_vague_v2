@@ -455,6 +455,17 @@ def get_save(player_name:str):
         "vague": wave
     }
 
+def is_save_exist(player_name:str):
+    save_row = execute_query(
+        "SELECT save_games.id "
+        "FROM save_games "
+        "JOIN save_player ON save_player.id_save = save_games.id "
+        "JOIN players ON players.id = save_player.id_player "
+        "WHERE players.player_name = ? COLLATE NOCASE",
+        (player_name,)
+    )
+    return bool(save_row)
+
 @is_connected
 def delete_save(player_name:str):
     player_row = execute_query("SELECT id FROM players WHERE player_name = ? COLLATE NOCASE", (player_name,))
