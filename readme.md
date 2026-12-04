@@ -1,6 +1,23 @@
 # Principe du jeu
 Le joueur doit combattre une vague de monstre.
 
+# Branches
+- [main - version MongoDB](https://github.com/Vitroze/jeu_pirate/tree/main)
+- [sqlite - version SQLite](https://github.com/Vitroze/jeu_pirate/tree/mysql)
+
+# Table des matières
+- [Branches](#branches)
+- [Principe du jeu](#principe-du-jeu)
+- [Fonctionnaltiés](#fonctionnaltiés)
+  - [Notion de base de donnée](#notion-de-base-de-donnée)
+  - [Algorithme DB](#algorithme-db)
+  - [Choix Valide](#choix-valide)
+  - [Menu principal](#menu-principal)
+    - [Configuration](#configuration)
+    - [Jouer](#jouer)
+    - [Score](#score)
+  - [Système de tours](#système-de-tours)
+
 # Fonctionnaltiés
 ## Notion de base de donnée
 
