@@ -55,7 +55,7 @@ def is_admin(fc):
     return callback
 
 @is_admin
-def send_request(question, type, min_value=None, default=None):
+def send_request(question, type, min_value=None, default=None, choices=None):
     match (type):
         case "str":
             return request_string(question, default=default)
@@ -65,6 +65,8 @@ def send_request(question, type, min_value=None, default=None):
             return request_number(question, min=min_value is None and 0 or min_value, default=default)
         case "bool":
             return request_bool(question, default)
+        case "choice":
+            return choices[request_option([{"name": choice} for choice in choices])]
 
 setup_character = [
     {
@@ -114,7 +116,13 @@ def send_setup(setup_question, default_value=None):
         default = option.get("default")
         if default_value is not None:
             default = default_value.get(option.get("key"), default)
-        request = send_request(option.get("name"), option.get("type"), min_value=option.get("min"), default=default)
+        request = send_request(
+            option.get("name"),
+            option.get("type"),
+            min_value=option.get("min"),
+            default=default,
+            choices=option.get("choices")
+        )
         setup[option.get("key")] = request
     return setup
 
@@ -154,8 +162,9 @@ setup_item = [
     },
     {
         "name": "Type de l'item",
-        "type": "str",
-        "key": "item_type"
+        "type": "choice",
+        "key": "item_type",
+        "choices": ["arme", "armure", "accessoire", "consommable"]
     },
     {
         "name": "Rareté de l'item",
@@ -171,6 +180,11 @@ setup_item = [
         "name": "Bonus de défense",
         "type": "uint",
         "key": "power_defense"
+    },
+    {
+        "name": "Bonus de santé",
+        "type": "uint",
+        "key": "add_health"
     }
 ]
 
@@ -190,7 +204,8 @@ def create_item():
     setup = send_setup(setup_item)
     setup["effect"] = {
         "power_attack": setup.pop("power_attack"),
-        "power_defense": setup.pop("power_defense")
+        "power_defense": setup.pop("power_defense"),
+        "health": setup.pop("add_health")
     }
     save_item(setup)
 
@@ -202,7 +217,7 @@ def update_item():
     setup["effect"] = {
         "power_attack": setup.pop("power_attack"),
         "power_defense": setup.pop("power_defense"),
-        "health": item.get("add_health", 0)
+        "health": setup.pop("add_health")
     }
     save_item(setup, item.get("id"))
 
