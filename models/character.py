@@ -183,7 +183,11 @@ class Character(Entity):
 
         item = self.get_choice_item(inventory, allies)
 
-        if item in self.equipments and isinstance(item, Equipable):
+        if isinstance(item, Consumable):
+            item.use(self)
+            inventory.remove(item)
+            return f"{self.name} a utilisé {item.name}."
+        elif item in self.equipments and isinstance(item, Equipable):
             Affichage.show_error(f"{self.name} a déjà équipé {item.name}.")
             return self.play_turn(vague)
         elif not item in self.equipments and isinstance(item, Equipable):
@@ -194,10 +198,6 @@ class Character(Entity):
 
             inventory.remove(item)
             return f"{self.name} a équipé {item.name}."
-        elif isinstance(item, Consumable):
-            item.use(self)
-            inventory.remove(item)
-            return f"{self.name} a utilisé {item.name}."
 
     def unequip_item_menu(self, vague):
         if not self.equipments or len(self.equipments) == 0:
@@ -229,7 +229,6 @@ class Character(Entity):
             return self.unequip_item_menu(vague)
 
         return f"{self.name} ne fait rien ce tour-ci."
-        #return self.attack_target()
 
 class Enemy(Entity):
     def __init__(self, name: str, health: int, power_attack: int, power_defense: int, dropable: list, max_health: int = None):
@@ -241,6 +240,8 @@ class Enemy(Entity):
         for item in self.dropable:
             if item.roll_drop(multiplier):
                 dropped_items.append(item)
+
+        print(f"{self.name} a laissé tomber {len(dropped_items)} objets.")
         return dropped_items
 
     def attack_target(self):

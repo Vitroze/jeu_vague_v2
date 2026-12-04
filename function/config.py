@@ -55,7 +55,7 @@ def is_admin(fc):
     return callback
 
 @is_admin
-def send_request(question, type, min_value=None, default=None):
+def send_request(question, type, min_value=None, default=None, choices=None):
     match (type):
         case "str":
             return request_string(question, default=default)
@@ -65,6 +65,8 @@ def send_request(question, type, min_value=None, default=None):
             return request_number(question, min=min_value is None and 0 or min_value, default=default)
         case "bool":
             return request_bool(question, default)
+        case "choice":
+            return choices[request_option([{"name": choice} for choice in choices])]
 
 setup_character = [
     {
@@ -111,7 +113,16 @@ def request_option_character()->dict:
 def send_setup(setup_question, default_value=None):
     setup = {}
     for option in setup_question:
-        request = send_request(option.get("name"), option.get("type"), min_value=option.get("min"), default=default_value is not None and default_value[option.get("key")] or option.get("default"))
+        default = option.get("default")
+        if default_value is not None:
+            default = default_value.get(option.get("key"), default)
+        request = send_request(
+            option.get("name"),
+            option.get("type"),
+            min_value=option.get("min"),
+            default=default,
+            choices=option.get("choices")
+        )
         setup[option.get("key")] = request
     return setup
 
@@ -150,6 +161,17 @@ setup_item = [
         "key": "name"
     },
     {
+        "name": "Type de l'item",
+        "type": "choice",
+        "key": "item_type",
+        "choices": ["arme", "armure", "accessoire", "consommable"]
+    },
+    {
+        "name": "Rareté de l'item",
+        "type": "str",
+        "key": "rarity"
+    },
+    {
         "name": "Bonus d'attaque",
         "type": "uint",
         "key": "power_attack"
@@ -158,6 +180,12 @@ setup_item = [
         "name": "Bonus de défense",
         "type": "uint",
         "key": "power_defense"
+    },
+    {
+        "name": "Bonus de santé",
+        "type": "uint",
+        "key": "add_health",
+        "default": 0
     },
     {
         "name": "Durabilité",
@@ -180,13 +208,27 @@ def request_option_item()->dict:
 @is_admin
 def create_item():
     setup = send_setup(setup_item)
+    setup["effect"] = {
+        "power_attack": setup["power_attack"],
+        "power_defense": setup["power_defense"],
+        "health": setup["add_health"]
+    }
+    setup["consumable"] = setup["item_type"] == "consommable"
     save_item(setup)
 
 @is_admin
 def update_item():
     item = request_option_item()
 
-    setup = send_setup(setup_item, item)
+    defaults = dict(item)
+    defaults["add_health"] = (item.get("effect") or {}).get("health", item.get("add_health", 0))
+    setup = send_setup(setup_item, defaults)
+    setup["effect"] = {
+        "power_attack": setup["power_attack"],
+        "power_defense": setup["power_defense"],
+        "health": setup["add_health"]
+    }
+    setup["consumable"] = setup["item_type"] == "consommable"
     save_item(setup, item.get("_id"))
 
 @is_admin

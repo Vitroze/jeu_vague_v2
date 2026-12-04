@@ -56,6 +56,24 @@ personnages_disponibles = [
 	Character(name="Paladin", health=110, max_health=110, power_attack=14, power_defense=12),
 	Character(name="Sorcier", health=70, max_health=70, power_attack=25, power_defense=3),
 	Character(name="Nécromancien", health=75, max_health=75, power_attack=24, power_defense=4),
+	# TEST SCROLL
+	Character(name="Théodore", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Élodie", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Marie", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Jean", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Sophie", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Lucas", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Emma", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Léa", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Hugo", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Clara", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Maxime", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Camille", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Antoine", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Juliette", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Mathieu", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Chloé", health=75, max_health=75, power_attack=24, power_defense=4),
+	Character(name="Alexandre", health=75, max_health=75, power_attack=24, power_defense=4),
 ]
 
 # ===== Ennemis =====
@@ -78,7 +96,7 @@ sauvegardes = [
 	SaveDB(
 		player_name="Player1",
 		score=100,
-		equipe=[
+		team=[
 			CharacterSaveDB(name="Guerrier", health=100, equipement=[epee, bouclier]),
 			CharacterSaveDB(name="Mage", health=80, equipement=[anneau]),
 		],
@@ -89,7 +107,7 @@ sauvegardes = [
 	SaveDB(
 		player_name="Player2",
 		score=200,
-		equipe=[CharacterSaveDB(name="Paladin", health=110, equipement=[])],
+		team=[CharacterSaveDB(name="Paladin", health=110, equipement=[])],
 		monsters=[MonsterSaveDB(name="Golem", health=150)],
 		inventaire=[],
 	),
