@@ -183,7 +183,11 @@ class Character(Entity):
 
         item = self.get_choice_item(inventory, allies)
 
-        if item in self.equipments and isinstance(item, Equipable):
+        if isinstance(item, Consumable):
+            item.use(self)
+            inventory.remove(item)
+            return f"{self.name} a utilisé {item.name}."
+        elif item in self.equipments and isinstance(item, Equipable):
             Affichage.show_error(f"{self.name} a déjà équipé {item.name}.")
             return self.play_turn(vague)
         elif not item in self.equipments and isinstance(item, Equipable):
@@ -194,10 +198,6 @@ class Character(Entity):
 
             inventory.remove(item)
             return f"{self.name} a équipé {item.name}."
-        elif isinstance(item, Consumable):
-            item.use(self)
-            inventory.remove(item)
-            return f"{self.name} a utilisé {item.name}."
 
     def unequip_item_menu(self, vague):
         if not self.equipments or len(self.equipments) == 0:

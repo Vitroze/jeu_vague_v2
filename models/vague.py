@@ -84,7 +84,7 @@ class Vague:
 
         self.ennemies = []
         for saved_ennemy in saved_ennemies:
-            if saved_ennemy["name"] in templates:
+            if saved_ennemy["name"] in templates and saved_ennemy["health"] > 0:
                 ennemy = self.create_enemy(templates[saved_ennemy["name"]], difficulty)
                 ennemy.set_health(saved_ennemy["health"])
                 self.ennemies.append(ennemy)
@@ -129,6 +129,9 @@ class Vague:
                 event = character.play_turn(self)
                 if event:
                     show_event(event, self)
+
+                if character.target and not character.target.is_alive():
+                    self.death_ennemy(character.target)
 
             if monster_choose.is_alive():
                 event = monster_choose.play_turn()
