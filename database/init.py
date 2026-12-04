@@ -202,11 +202,11 @@ SavesList = [save.__dict__() for save in [
 
 def initialize_database():
 
-	for character in (CharacterList + EnemyListDict):
-		save_character(character)
-
 	for item in ItemListDict:
 		save_item(item)
+
+	for character in (CharacterList + EnemyListDict):
+		save_character(character)
 
 	for save in SavesList:
 		if get_save(save.get("player_name")):

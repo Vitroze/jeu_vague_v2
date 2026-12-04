@@ -51,6 +51,17 @@ CREATE TABLE IF NOT EXISTS "items" (
 	PRIMARY KEY("id")
 );
 
+CREATE TABLE IF NOT EXISTS "character_drops" (
+	"id" INTEGER NOT NULL,
+	"id_character" INTEGER NOT NULL,
+	"id_item" INTEGER NOT NULL,
+	PRIMARY KEY("id"),
+	FOREIGN KEY ("id_character") REFERENCES "characters"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION,
+	FOREIGN KEY ("id_item") REFERENCES "items"("id")
+	ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
 CREATE TABLE IF NOT EXISTS "vague" (
 	"id" INTEGER NOT NULL,
 	"start_number" INTEGER NOT NULL,

@@ -28,8 +28,22 @@ def is_validate_data_character(fc):
 @is_connected
 @is_validate_data_character
 def update_character(setup: dict, id_object: int):
+    drop_item_ids = None
+    if "dropable" in setup or not setup.get("is_ennemy"):
+        drop_item_ids = []
+        for item_name in setup.get("dropable", []):
+            item_row = execute_query("SELECT id FROM items WHERE name = ? COLLATE NOCASE", (item_name,))
+            if not item_row:
+                raise ValueError(f"Objet de drop introuvable : {item_name}")
+            drop_item_ids.append(item_row[0]["id"])
+
     execute_query("UPDATE characters SET name = ?, health = ?, power_attack = ?, power_defense = ?, is_ennemy = ? WHERE id = ?",
                  (setup.get("name"), setup.get("health"), setup.get("power_attack"), setup.get("power_defense"), setup.get("is_ennemy"), id_object))
+    if drop_item_ids is not None:
+        execute_query("DELETE FROM character_drops WHERE id_character = ?", (id_object,))
+        for item_id in dict.fromkeys(drop_item_ids):
+            execute_query("INSERT INTO character_drops (id_character, id_item) VALUES (?, ?)",
+                          (id_object, item_id))
     print("Vous avez mise à jour le personnage !")
 
 @is_connected
@@ -43,8 +57,20 @@ def save_character(setup: dict, id_object: int = None):
         update_character(setup, execute_query("SELECT id FROM characters WHERE name = ? AND is_ennemy = ?", (setup.get("name"), setup.get("is_ennemy")))[0]["id"])
         return
 
+    drop_item_ids = []
+    if setup.get("is_ennemy"):
+        for item_name in setup.get("dropable", []):
+            item_row = execute_query("SELECT id FROM items WHERE name = ? COLLATE NOCASE", (item_name,))
+            if not item_row:
+                raise ValueError(f"Objet de drop introuvable : {item_name}")
+            drop_item_ids.append(item_row[0]["id"])
+
     execute_query("INSERT INTO characters (name, health, power_attack, power_defense, is_ennemy) VALUES (?, ?, ?, ?, ?)",
                  (setup.get("name"), setup.get("health"), setup.get("power_attack"), setup.get("power_defense"), setup.get("is_ennemy")))
+    character_id = get_last_insert_rowid()
+    for item_id in dict.fromkeys(drop_item_ids):
+        execute_query("INSERT INTO character_drops (id_character, id_item) VALUES (?, ?)",
+                      (character_id, item_id))
 
 @is_connected
 def delete_character(id_object: int = None):
@@ -52,6 +78,7 @@ def delete_character(id_object: int = None):
         print("Vous devez spécifié un id pour supprimer le personnage !")
         return
 
+    execute_query("DELETE FROM character_drops WHERE id_character = ?", (id_object,))
     execute_query("DELETE FROM characters WHERE id = ?", (id_object,))
     print("Votre personnage a été supprimer !")
 
@@ -209,6 +236,7 @@ def delete_item(id_object: int = None):
         print("Vous devez spécifié un id pour supprimer l'item !")
         return
 
+    execute_query("DELETE FROM character_drops WHERE id_item = ?", (id_object,))
     execute_query("DELETE FROM items WHERE id = ?", (id_object,))
 
     print("Votre item a été supprimer !")
@@ -220,23 +248,40 @@ def get_rarities():
 
 @is_connected
 def get_waves():
-    all_waves = execute_query("SELECT vague.id, vague.start_number, vague.end_number, characters.name, characters.health, characters.power_attack, characters.power_defense, characters.is_ennemy FROM vague LEFT JOIN vague_monsters ON vague_monsters.id_vague = vague.id LEFT JOIN characters ON characters.id = vague_monsters.id_character")
+    all_waves = execute_query(
+        "SELECT vague.id, vague.start_number, vague.end_number, vague_monsters.id AS wave_monster_id, "
+        "characters.id AS character_id, characters.name, characters.health, characters.power_attack, "
+        "characters.power_defense, characters.is_ennemy, items.name AS drop_item_name "
+        "FROM vague "
+        "LEFT JOIN vague_monsters ON vague_monsters.id_vague = vague.id "
+        "LEFT JOIN characters ON characters.id = vague_monsters.id_character "
+        "LEFT JOIN character_drops ON character_drops.id_character = characters.id "
+        "LEFT JOIN items ON items.id = character_drops.id_item"
+    )
     all_waves_dict = {}
+    monsters_by_wave = {}
     for wave in all_waves:
         wave_id, start_number, end_number = wave["id"], wave["start_number"], wave["end_number"]
         monster_name, monster_health, monster_power_attack, monster_power_defense, monster_is_ennemy = wave["name"], wave["health"], wave["power_attack"], wave["power_defense"], wave["is_ennemy"]
 
         if wave_id not in all_waves_dict:
-            print(f"Création de la vague {wave_id} avec start_number={start_number} et end_number={end_number}")
             all_waves_dict[wave_id] = {"start_number": int(start_number), "end_number": int(end_number), "monsters": []}
         if monster_name:
-            all_waves_dict[wave_id]["monsters"].append({
-                "name": monster_name,
-                "health": monster_health,
-                "power_attack": monster_power_attack,
-                "power_defense": monster_power_defense,
-                "is_ennemy": bool(monster_is_ennemy)
-            })
+            monster_key = (wave_id, wave["wave_monster_id"])
+            if monster_key not in monsters_by_wave:
+                monster = {
+                    "name": monster_name,
+                    "health": monster_health,
+                    "power_attack": monster_power_attack,
+                    "power_defense": monster_power_defense,
+                    "is_ennemy": bool(monster_is_ennemy),
+                    "dropable": []
+                }
+                monsters_by_wave[monster_key] = monster
+                all_waves_dict[wave_id]["monsters"].append(monster)
+
+            if wave["drop_item_name"]:
+                monsters_by_wave[monster_key]["dropable"].append(wave["drop_item_name"])
 
     return list(all_waves_dict.values())
 
