@@ -5,6 +5,9 @@ Le joueur doit combattre une vague de monstre.
 - [main - version MongoDB](https://github.com/Vitroze/jeu_pirate/tree/main)
 - [sqlite - version SQLite](https://github.com/Vitroze/jeu_pirate/tree/sqlite)
 
+# SCHEMA MCD
+- [mcd.md](https://github.com/Vitroze/jeu_pirate/blob/sqlite/mcd.md)
+
 # Table des matières
 - [Branches](#branches)
 - [Principe du jeu](#principe-du-jeu)
