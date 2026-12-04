@@ -90,20 +90,28 @@ class Affichage:
 	@classmethod
 	def create_select_box(cls, titre: str, items: List, index: int, box_color: str, text_color: str, hover_color: str) -> Panel:
 		texte = Text(justify="center")
-		dernier = len(items) - 1
-		for i, item in enumerate(items):
-			fin = "\n" if i < dernier else ""
+		visible_count = cls.BOX_HEIGHT - 4
+		total = len(items)
+		debut = max(0, min(index - visible_count // 2, total - visible_count))
+		fin_visible = min(debut + visible_count, total)
+		for i in range(debut, fin_visible):
+			fin = "\n" if i < fin_visible - 1 else ""
+			item = items[i]
 			if i == index:
 				texte.append(f" ❯ {item} ❮ ", style=f"bold {hover_color} reverse")
 			else:
 				texte.append(f"   {item}   ", style=text_color)
 			texte.append(fin)
 
+		sous_titre = "↑/↓ naviguer • ⏎ valider"
+		if total > visible_count:
+			sous_titre += f" • {debut + 1}-{fin_visible}/{total}"
+
 		return Panel(
 			texte,
 			title=f"[bold {box_color}]✦ {titre} ✦[/]",
 			title_align="center",
-			subtitle="[dim]↑/↓ naviguer • ⏎ valider[/dim]",
+			subtitle=f"[dim]{sous_titre}[/dim]",
 			subtitle_align="center",
 			border_style=box_color,
 			height=cls.BOX_HEIGHT,
