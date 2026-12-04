@@ -65,7 +65,7 @@ class Vague:
 
         self.ennemies = []
         for saved_ennemy in saved_ennemies:
-            if saved_ennemy["name"] in templates:
+            if saved_ennemy["name"] in templates and saved_ennemy["health"] > 0:
                 ennemy = self.create_enemy(templates[saved_ennemy["name"]], difficulty)
                 ennemy.set_health(saved_ennemy["health"])
                 self.ennemies.append(ennemy)
@@ -92,13 +92,6 @@ class Vague:
 
         return f"{attacker.name} inflige {damage} degats a {target.name}"
 
-    def save_event(self, message: str) -> dict:
-        return {
-            "message": message,
-            "team": [Character.to_dict() for Character in self.player.characters],
-            "enemies": [Enemy.to_dict() for Enemy in self.ennemies],
-        }
-
     def play_vague_round(self, allies_choose, monster_choose):
         monster_choose.target = allies_choose
 
@@ -110,6 +103,9 @@ class Vague:
                 event = character.play_turn(self)
                 if event:
                     show_event(event, self)
+
+                if character.target and not character.target.is_alive():
+                    self.death_ennemy(character.target)
 
             if monster_choose.is_alive():
                 event = monster_choose.play_turn()
