@@ -138,8 +138,8 @@ erDiagram
 	}
 ```
 
+*Symbole & Notation généré par google ai*
 # Symbole
-*Markdown généré par google ai*
 | Syntaxe Mermaid | Côté CLIENT | Côté COMMANDE | Signification métier concrète |
 | :--- | :---: | :---: | :--- |
 | `CLIENT \|\|--\|\| COMMANDE` | 1 et 1 seul | 1 et 1 seul | Un client a **1 seule** commande. Une commande appartient à **1 seul** client. |
