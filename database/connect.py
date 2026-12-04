@@ -120,13 +120,6 @@ def execute_script(script: str):
         raise ErrorDataBase(f"Erreur lors de l'exécution du script : {e}")
 
 @is_connected
-def create_table(name):
-    execute_query(f"""
-        CREATE TABLE IF NOT EXISTS {name} (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            data TEXT
-        )
-    """)
 
 @is_connected
 def create_tables():
