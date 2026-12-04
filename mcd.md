@@ -18,6 +18,8 @@ erDiagram
 	save_games ||--|| save_player : references
 	save_equipments }o--|| characters : references
 	vague_monsters ||--o{ characters : references
+	character_drops ||--|| characters : references
+	character_drops ||--|| items : references
 
 	difficulty {
 		INTEGER id
@@ -62,6 +64,12 @@ erDiagram
 		INTEGER power_bonus_defense
 		INTEGER add_health
 		VARCHAR(255) name_rarity
+	}
+
+	character_drops {
+		INTEGER id
+		INTEGER id_character
+		INTEGER id_item
 	}
 
 	vague {
