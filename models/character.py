@@ -229,7 +229,6 @@ class Character(Entity):
             return self.unequip_item_menu(vague)
 
         return f"{self.name} ne fait rien ce tour-ci."
-        #return self.attack_target()
 
 class Enemy(Entity):
     def __init__(self, name: str, health: int, power_attack: int, power_defense: int, dropable: list, max_health: int = None):
