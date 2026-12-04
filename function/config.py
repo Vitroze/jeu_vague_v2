@@ -184,6 +184,12 @@ setup_item = [
     {
         "name": "Bonus de santé",
         "type": "uint",
+        "key": "add_health",
+        "default": 0
+    },
+    {
+        "name": "Durabilité",
+        "type": "uint",
         "key": "add_health"
     }
 ]
@@ -203,23 +209,27 @@ def request_option_item()->dict:
 def create_item():
     setup = send_setup(setup_item)
     setup["effect"] = {
-        "power_attack": setup.pop("power_attack"),
-        "power_defense": setup.pop("power_defense"),
-        "health": setup.pop("add_health")
+        "power_attack": setup["power_attack"],
+        "power_defense": setup["power_defense"],
+        "health": setup["add_health"]
     }
+    setup["consumable"] = setup["item_type"] == "consommable"
     save_item(setup)
 
 @is_admin
 def update_item():
     item = request_option_item()
 
-    setup = send_setup(setup_item, item)
+    defaults = dict(item)
+    defaults["add_health"] = (item.get("effect") or {}).get("health", item.get("add_health", 0))
+    setup = send_setup(setup_item, defaults)
     setup["effect"] = {
-        "power_attack": setup.pop("power_attack"),
-        "power_defense": setup.pop("power_defense"),
-        "health": setup.pop("add_health")
+        "power_attack": setup["power_attack"],
+        "power_defense": setup["power_defense"],
+        "health": setup["add_health"]
     }
-    save_item(setup, item.get("id"))
+    setup["consumable"] = setup["item_type"] == "consommable"
+    save_item(setup, item.get("_id"))
 
 @is_admin
 def delete_item():

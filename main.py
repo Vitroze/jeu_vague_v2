@@ -42,7 +42,7 @@ def finally_programm():
     if game and game.save_game():
         print("La partie est bien sauvegardé")
 
-    #disconnect_db()
+    disconnect_db()
 
 if __name__ == "__main__":
     try:
