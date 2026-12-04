@@ -64,6 +64,9 @@ def request_option_affichage(options: dict):
         pass
 
 def is_number(number: str) -> bool:
+    if isinstance(number, (int, float)):
+        return True
+
     return number.isdigit()
 
 def choice_valid_by_key(input: int, choice:dict)->bool:
@@ -84,7 +87,7 @@ def request_string(text:str, limit_char=3, default=None):
         raise UserQuit("Vous avez quitté pendant la demande d'écriture")
 
     request_user = request_user.get("request")
-    if default and len(request_user) == 0:
+    if default is not None and len(request_user) == 0:
         return default
 
     if len(request_user) < limit_char:
@@ -112,6 +115,9 @@ def bounds(value, value_min=None, value_max=None):
 
 def request_number(text:str, min=None, max=None, default=None)->int:
     request_user = request_string(text, 1, default)
+    if not is_number(request_user) and default is not None:
+        return default
+
     if not is_number(request_user):
         return request_number(text, min, max, default)
 

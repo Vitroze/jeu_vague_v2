@@ -174,12 +174,14 @@ setup_item = [
     {
         "name": "Bonus d'attaque",
         "type": "uint",
-        "key": "power_attack"
+        "key": "power_attack",
+        "default": 0
     },
     {
         "name": "Bonus de défense",
         "type": "uint",
-        "key": "power_defense"
+        "key": "power_defense",
+        "default": 0
     },
     {
         "name": "Bonus de santé",
@@ -223,6 +225,7 @@ def update_item():
     defaults = dict(item)
     defaults["add_health"] = (item.get("effect") or {}).get("health", item.get("add_health", 0))
     setup = send_setup(setup_item, defaults)
+    print(setup)
     setup["effect"] = {
         "power_attack": setup["power_attack"],
         "power_defense": setup["power_defense"],
