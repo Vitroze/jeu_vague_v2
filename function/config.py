@@ -189,11 +189,11 @@ setup_item = [
         "key": "add_health",
         "default": 0
     },
-    {
-        "name": "Durabilité",
-        "type": "uint",
-        "key": "durability"
-    }
+    # {
+    #     "name": "Durabilité",
+    #     "type": "uint",
+    #     "key": "durability",
+    # }
 ]
 
 @is_admin
@@ -225,7 +225,6 @@ def update_item():
     defaults = dict(item)
     defaults["add_health"] = (item.get("effect") or {}).get("health", item.get("add_health", 0))
     setup = send_setup(setup_item, defaults)
-    print(setup)
     setup["effect"] = {
         "power_attack": setup["power_attack"],
         "power_defense": setup["power_defense"],
