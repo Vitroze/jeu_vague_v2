@@ -4,8 +4,9 @@ from .character import Entity, Enemy
 from .item import Item
 from .player import Player
 from function.generator import random_list
+import random
 from typing import List, Dict
-from time import sleep
+import copy
 
 def format_entities(entities: List[dict]) -> str:
     return "\n".join(
@@ -16,6 +17,7 @@ def format_entities(entities: List[dict]) -> str:
 def show_event(evenement: str, vague: object):
     Affichage.display_vue(VueInfoTour(vague.player.get_team_alive(), evenement, vague.ennemies))
 
+COUNT_TEAM_ENEMIES = 3
 class Vague:
     def __init__(self, vague: int = 1, player: Player | None = None, ennemies: List[Enemy] = [], waves: List[dict] = [], difficulties: List[dict] = [], items: Dict[str, Item] = {}):
         self.vague = vague
@@ -43,6 +45,18 @@ class Vague:
         default = {"lap": lap, "health_multiplier": 1, "attack_multiplier": 1, "defense_multiplier": 1, "item_multiplier": 1}
         return next((d for d in self.difficulties if d["lap"] == lap), default)
 
+    def generate_monsters_next_waves(self, monsters: List[dict], wave: dict) -> List[Enemy]:
+        if len(monsters) < COUNT_TEAM_ENEMIES:
+            next_wave = next((w for w in self.waves if w["start_number"] > wave["end_number"]), None)
+            if next_wave:
+                additional_monsters = random.sample(next_wave["monsters"], COUNT_TEAM_ENEMIES - len(monsters))
+                monsters = monsters + additional_monsters
+
+        elif len(monsters) > COUNT_TEAM_ENEMIES:
+            monsters = random.sample(monsters, COUNT_TEAM_ENEMIES)
+
+        return monsters
+
     def pick_enemies(self) -> List[Enemy]:
         number = (self.vague - 1) % 30 + 1
         wave = next((w for w in self.waves if w["start_number"] <= number <= w["end_number"]), None)
@@ -51,9 +65,14 @@ class Vague:
             return self.ennemies
 
         difficulty = self.get_difficulty_config()
+        monsters = copy.deepcopy(wave["monsters"])
+        if len(monsters) != COUNT_TEAM_ENEMIES:
+            monsters = self.generate_monsters_next_waves(monsters, wave)
+
+
         self.ennemies = [
             self.create_enemy(ennemy_info, difficulty)
-            for ennemy_info in wave["monsters"]
+            for ennemy_info in monsters
         ]
 
         return self.ennemies
